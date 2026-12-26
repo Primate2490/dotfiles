@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Optional machine-specific display setup.
+# Copy to ~/.config/i3/display.local.sh and adjust for your monitors.
+# This file is sourced/executed by i3 on reload/start.
+
+# Example (single monitor):
+# xrandr --output HDMI-1 --mode 1920x1080 --rate 144
+
+# Example (laptop + external monitor):
+# xrandr --output eDP-1 --mode 1920x1080 --primary \
+#        --output HDMI-1 --mode 2560x1440 --right-of eDP-1

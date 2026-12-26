@@ -1,0 +1,92 @@
+* {
+    bg:      #191724ee;
+    bg-alt:  #26233a;
+    fg:      #e0def4;
+    fg-dim:  #6e6a86;
+    accent:  #c4a7e7;
+    urgent:  #eb6f92;
+    background-color: transparent;
+    text-color: @fg;
+}
+
+window {
+    location: center;
+    width: 32%;
+    border: 2px;
+    border-color: @accent;
+    border-radius: 14px;
+    background-color: @bg;
+}
+
+mainbox {
+    padding: 20px;
+    spacing: 14px;
+    children: [ inputbar, message, listview ];
+}
+
+inputbar {
+    padding: 12px 14px;
+    spacing: 10px;
+    background-color: @bg-alt;
+    border-radius: 10px;
+    children: [ prompt, entry ];
+}
+
+prompt {
+    text-color: @accent;
+}
+
+entry {
+    placeholder: "Type to filter...";
+    placeholder-color: @fg-dim;
+    cursor-color: @accent;
+}
+
+message {
+    padding: 8px 12px;
+    background-color: @bg-alt;
+    border-radius: 8px;
+}
+
+textbox {
+    text-color: @fg-dim;
+}
+
+listview {
+    lines: 8;
+    columns: 1;
+    fixed-height: false;
+    spacing: 6px;
+    scrollbar: false;
+    cycle: true;
+}
+
+element {
+    padding: 10px 12px;
+    border-radius: 10px;
+    spacing: 10px;
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: transparent;
+    text-color: @fg;
+}
+
+element selected.normal {
+    background-color: @bg-alt;
+    text-color: @accent;
+    border: 1px;
+    border-color: @accent;
+}
+
+element-icon {
+    size: 1.2em;
+    vertical-align: 0.5;
+}
+
+element-text {
+    vertical-align: 0.5;
+    text-color: inherit;
+    highlight: inherit;
+}

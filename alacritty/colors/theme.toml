@@ -1,0 +1,31 @@
+[colors.primary]
+background = "#2e3440"
+foreground = "#d8dee9"
+
+[colors.cursor]
+cursor = "#d8dee9"
+text = "#2e3440"
+
+[colors.selection]
+background = "#3b4252"
+text = "CellForeground"
+
+[colors.normal]
+black = "#3b4252"
+red = "#bf616a"
+green = "#a3be8c"
+yellow = "#ebcb8b"
+blue = "#88c0d0"
+magenta = "#88c0d0"
+cyan = "#88c0d0"
+white = "#d8dee9"
+
+[colors.bright]
+black = "#7b88a1"
+red = "#bf616a"
+green = "#a3be8c"
+yellow = "#ebcb8b"
+blue = "#88c0d0"
+magenta = "#88c0d0"
+cyan = "#88c0d0"
+white = "#d8dee9"
