@@ -17,7 +17,7 @@
 .lightdm-gtk-greeter {
     background-color: transparent;
     color: @rice_fg;
-    font: 11px "JetBrainsMono Nerd Font", monospace;
+    font: 11px "JetBrainsMono Nerd Font Mono", monospace;
 }
 
 /* Top panel (Polybar tone) */
@@ -28,14 +28,14 @@
     box-shadow: none;
     text-shadow: none;
     icon-shadow: none;
-    font: 11px "JetBrainsMono Nerd Font", monospace;
+    font: 11px "JetBrainsMono Nerd Font Mono", monospace;
 }
 
 #panel_window .menubar,
 #panel_window .menubar > .menuitem {
     background-color: transparent;
     color: @rice_fg;
-    font: 11px "JetBrainsMono Nerd Font", monospace;
+    font: 11px "JetBrainsMono Nerd Font Mono", monospace;
     text-shadow: none;
     icon-shadow: none;
 }
@@ -112,7 +112,7 @@
 /* User selector */
 #login_window #user_combobox {
     color: @rice_fg;
-    font: 15px "JetBrainsMono Nerd Font", monospace;
+    font: 15px "JetBrainsMono Nerd Font Mono", monospace;
 }
 
 #login_window #user_combobox .button,
@@ -138,7 +138,7 @@
     padding: 8px 10px;
     box-shadow: none;
     caret-color: @rice_accent;
-    font: 12px "JetBrainsMono Nerd Font", monospace;
+    font: 12px "JetBrainsMono Nerd Font Mono", monospace;
 }
 
 #login_window #prompt_entry:focus {
@@ -165,7 +165,7 @@
     padding: 6px 18px;
     box-shadow: none;
     text-shadow: none;
-    font: 12px "JetBrainsMono Nerd Font", monospace;
+    font: 12px "JetBrainsMono Nerd Font Mono", monospace;
 }
 
 #login_window .button:hover,
@@ -194,5 +194,5 @@
     background-color: @rice_urgent;
     color: @rice_bg;
     border: none;
-    font: bold 11px "JetBrainsMono Nerd Font", monospace;
+    font: bold 11px "JetBrainsMono Nerd Font Mono", monospace;
 }

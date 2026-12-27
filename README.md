@@ -12,7 +12,7 @@ cd dotfiles
 ./install.sh
 ```
 
-Installs packages from `pacman` (auto-detecting QEMU/VirtualBox/VMware guest graphics; modesetting + mesa on bare metal), bootstraps `yay` for `i3-autolayout` + `ttf-jetbrains-mono-nerd`, copies the rice into `~/.config`, pulls wallpapers from [danihek/dh-wallpapers](https://github.com/danihek/dh-wallpapers) into `~/Pictures/wallpapers` (~1.1 GB; override with `WALLPAPER_DIR`/`WALLPAPER_REPO` or skip by pre-populating the folder), enables NetworkManager/LightDM with `graphical.target`, and themes the greeter. Reboot straight into the login screen.
+Installs packages from `pacman` (`zsh`, `neovim`, `librewolf`, `libreoffice-fresh`, `proton-vpn-cli`, `pulseaudio` + `libpulse` for `pactl`, no PipeWire/pulseaudio-utils; auto-detecting QEMU/VirtualBox/VMware guest graphics; modesetting + mesa on bare metal), bootstraps `yay` for `i3-autolayout` + `ttf-jetbrains-mono-nerd`, sets `JetBrainsMono Nerd Font Mono` as the system font (`/etc/fonts/conf.d/99-rice-jetbrains-mono.conf`) and in the terminal/bar/greeter, installs Oh My Zsh and makes `zsh` the default shell, copies the rice into `~/.config`, pulls wallpapers from [danihek/dh-wallpapers](https://github.com/danihek/dh-wallpapers) into `~/Pictures/wallpapers` (~1.1 GB; override with `WALLPAPER_DIR`/`WALLPAPER_REPO` or skip by pre-populating the folder), enables NetworkManager / the shared system `mpd.service` / LightDM with `graphical.target`, and themes the greeter. Reboot straight into the login screen.
 
 **Drop-in into an existing `~/.config`:** copy the config folders, ensure `*.sh` scripts are executable, restart i3, then optionally run `~/.config/scripts/install-greeter.sh`.
 
@@ -22,7 +22,7 @@ Installs packages from `pacman` (auto-detecting QEMU/VirtualBox/VMware guest gra
 
 ## Greeter
 
-`~/.config/scripts/install-greeter.sh` installs the GTK3 theme in `/usr/share/themes/rice-greeter`, a drop-in in `/etc/lightdm/lightdm-gtk-greeter.conf.d/99-rice.conf`, the desktop wallpaper, and `/etc/lightdm/lightdm.conf.d/99-rice.conf` (sets `lightdm-gtk-greeter` and runs `i3/display.local.sh` before the greeter so it gets the full screen size). Preview with `dm-tool switch-to-greeter`.
+`~/.config/scripts/install-greeter.sh` installs the GTK3 theme in `/usr/share/themes/rice-greeter`, a drop-in in `/etc/lightdm/lightdm-gtk-greeter.conf.d/99-rice.conf`, the desktop wallpaper (cropped to the active screen resolution), and `/etc/lightdm/lightdm.conf.d/99-rice.conf` (sets `lightdm-gtk-greeter` and runs `rice-display-setup.sh` before the greeter so it gets the full screen size). Preview with `dm-tool switch-to-greeter`.
 
 ## Shortcuts (`Mod` = Super)
 
@@ -39,11 +39,12 @@ Installs packages from `pacman` (auto-detecting QEMU/VirtualBox/VMware guest gra
 
 ## Customization
 
-- **Display:** copy `i3/display.local.sh.example` to `~/.config/i3/display.local.sh` and set your xrandr modes; both i3 and the greeter use it.
-- **Wallpapers:** put images in `~/Pictures/wallpapers` (or set `WALLPAPER_DIR`) and pick with `Mod+Shift+w`; falls back to the theme's solid background.
+- **Display:** `~/.config/scripts/display-setup.sh` automatically selects the best xrandr mode (prefers `1920x1080`, then the largest sane 16:9/16:10 mode) before both the greeter and i3 set wallpapers. Override the mode with `RICE_DISPLAY_MODE=2560x1440`, or copy `i3/display.local.sh.example` to `~/.config/i3/display.local.sh` for a custom xrandr layout; both i3 and the greeter use it.
+- **Wallpapers:** put images in `~/Pictures/wallpapers` (or set `WALLPAPER_DIR`) and pick with `Mod+Shift+w`; `feh --bg-fill` scales them to the actual screen resolution, and the greeter background is cropped to match. Falls back to the theme's solid background.
+- **Music:** the shared system `mpd.service` uses `/etc/mpd.conf` and `~/Music` (the installer grants the `mpd` user traverse access to `$HOME`); it is enabled with `sudo systemctl enable --now mpd`.
 - **Polybar monitor:** `MONITOR=HDMI-1 ~/.config/polybar/launch.sh`.
 - **Dependency check:** `~/.config/scripts/check-deps.sh`.
 
-Core deps: `i3 polybar rofi alacritty feh xorg-xrandr xorg-setxkbmap pulseaudio-utils lightdm-gtk-greeter` + `ttf-jetbrains-mono-nerd` (AUR). Optional: `picom`, `NetworkManager`/`nm-applet`, `mpd`/`mpc`, `playerctl`, `xss-lock`/`i3lock`, `dex`, `i3-autolayout` (AUR), `scrot`/`maim`/`imagemagick`, `xclip`, clipboard managers. `install.sh` handles all of them.
+Core deps: `i3 polybar rofi alacritty feh xorg-xrandr xorg-setxkbmap pulseaudio libpulse lightdm-gtk-greeter zsh` + `ttf-jetbrains-mono-nerd` (AUR). Applications: `neovim librewolf libreoffice-fresh proton-vpn-cli`. Optional: `picom`, `NetworkManager`/`nm-applet`, `mpd`/`mpc`, `playerctl`, `xss-lock`/`i3lock`, `dex`, `i3-autolayout` (AUR), `scrot`/`maim`/`imagemagick`, `xclip`, clipboard managers. `install.sh` handles all of them.
 
 MIT (see `LICENSE`).

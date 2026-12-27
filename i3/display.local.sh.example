@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Optional machine-specific display setup.
-# Copy to ~/.config/i3/display.local.sh and adjust for your monitors.
-# This file is sourced/executed by i3 on reload/start.
+# By default ~/.config/scripts/display-setup.sh picks the best xrandr mode
+# automatically (1920x1080 when available, else the largest sane mode).
+# Copy this file to ~/.config/i3/display.local.sh only to override that.
+# It is executed by both i3 and the LightDM display-setup-script.
 
 # Example (single monitor):
 # xrandr --output HDMI-1 --mode 1920x1080 --rate 144

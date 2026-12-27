@@ -253,7 +253,7 @@ cat > "$root/greeter/theme.css" <<CSS
 .lightdm-gtk-greeter {
     background-color: transparent;
     color: @rice_fg;
-    font: 11px "JetBrainsMono Nerd Font", monospace;
+    font: 11px "JetBrainsMono Nerd Font Mono Mono", monospace;
 }
 
 /* Top panel (Polybar tone) */
@@ -264,14 +264,14 @@ cat > "$root/greeter/theme.css" <<CSS
     box-shadow: none;
     text-shadow: none;
     icon-shadow: none;
-    font: 11px "JetBrainsMono Nerd Font", monospace;
+    font: 11px "JetBrainsMono Nerd Font Mono Mono", monospace;
 }
 
 #panel_window .menubar,
 #panel_window .menubar > .menuitem {
     background-color: transparent;
     color: @rice_fg;
-    font: 11px "JetBrainsMono Nerd Font", monospace;
+    font: 11px "JetBrainsMono Nerd Font Mono Mono", monospace;
     text-shadow: none;
     icon-shadow: none;
 }
@@ -348,7 +348,7 @@ cat > "$root/greeter/theme.css" <<CSS
 /* User selector */
 #login_window #user_combobox {
     color: @rice_fg;
-    font: 15px "JetBrainsMono Nerd Font", monospace;
+    font: 15px "JetBrainsMono Nerd Font Mono Mono", monospace;
 }
 
 #login_window #user_combobox .button,
@@ -374,7 +374,7 @@ cat > "$root/greeter/theme.css" <<CSS
     padding: 8px 10px;
     box-shadow: none;
     caret-color: @rice_accent;
-    font: 12px "JetBrainsMono Nerd Font", monospace;
+    font: 12px "JetBrainsMono Nerd Font Mono Mono", monospace;
 }
 
 #login_window #prompt_entry:focus {
@@ -401,7 +401,7 @@ cat > "$root/greeter/theme.css" <<CSS
     padding: 6px 18px;
     box-shadow: none;
     text-shadow: none;
-    font: 12px "JetBrainsMono Nerd Font", monospace;
+    font: 12px "JetBrainsMono Nerd Font Mono Mono", monospace;
 }
 
 #login_window .button:hover,
@@ -430,7 +430,7 @@ cat > "$root/greeter/theme.css" <<CSS
     background-color: @rice_urgent;
     color: @rice_bg;
     border: none;
-    font: bold 11px "JetBrainsMono Nerd Font", monospace;
+    font: bold 11px "JetBrainsMono Nerd Font Mono Mono", monospace;
 }
 CSS
 
@@ -441,7 +441,7 @@ cat > "$root/greeter/lightdm-gtk-greeter.conf" <<CONF
 theme-name=rice-greeter
 background=$BG
 user-background=false
-font-name=JetBrainsMono Nerd Font 11
+font-name=JetBrainsMono Nerd Font Mono 11
 icon-theme-name=Adwaita
 indicators=~session;~layout;~a11y;~power;~clock
 clock-format=%a %H:%M
@@ -603,7 +603,7 @@ cat > "$root/gtk-3.0/settings.ini" <<INI
 gtk-application-prefer-dark-theme=1
 gtk-theme-name=Adwaita
 gtk-icon-theme-name=Adwaita
-gtk-font-name=JetBrainsMono Nerd Font 11
+gtk-font-name=JetBrainsMono Nerd Font Mono 11
 INI
 
 printf '%s\n' "$NAME" > "$root/themes/current"

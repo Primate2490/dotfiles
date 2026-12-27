@@ -18,6 +18,36 @@ if [ -f "$HOME/.config/themes/current" ]; then
   fi
 fi
 
+# Make sure xrandr selected the right mode before sizing/scaling the wallpaper.
+if [ -f "$root/scripts/display-setup.sh" ]; then
+  bash "$root/scripts/display-setup.sh" || true
+fi
+
+# Current RandR mode (the line marked with '*'), used to verify root geometry.
+target_geometry=""
+if command -v xrandr >/dev/null 2>&1; then
+  target_geometry=$(xrandr --query 2>/dev/null | awk '/^[0-9]+x[0-9]+/ && $2 ~ /\*/ { print $1; exit }' || true)
+fi
+
+screen_geometry() {
+  if command -v xdotool >/dev/null 2>&1; then
+    read -r w h < <(xdotool getdisplaygeometry 2>/dev/null) || return 1
+    printf '%sx%s\n' "$w" "$h"
+    return 0
+  fi
+  return 1
+}
+
+# Wait until the root window matches the applied xrandr mode (boot/VM race).
+if [ -n "$target_geometry" ] && command -v xdotool >/dev/null 2>&1; then
+  for _ in $(seq 1 12); do
+    if [ "$(screen_geometry || true)" = "$target_geometry" ]; then
+      break
+    fi
+    sleep 0.5
+  done
+fi
+
 # 1) Use last selected wallpaper (if it still exists)
 if [ -f "$state" ]; then
   saved=$(<"$state")
@@ -35,6 +65,7 @@ fi
 
 apply_wallpaper() {
   if [ -n "$wall" ] && command -v feh >/dev/null 2>&1; then
+    # --bg-fill scales/crops the image to the exact current screen resolution.
     feh --no-fehbg --bg-fill "$wall" >/dev/null 2>&1 || true
     return 0
   fi
@@ -47,18 +78,6 @@ apply_wallpaper() {
 
   return 1
 }
-
-# Wait briefly for display geometry to settle (boot/VM race with xrandr/i3 startup).
-if command -v xrandr >/dev/null 2>&1; then
-  for _ in 1 2 3 4 5 6 7 8; do
-    if xrandr --query 2>/dev/null | grep -Eq ' connected (primary )?[0-9]+x[0-9]+'; then
-      break
-    fi
-    sleep 1
-  done
-  # Give xrandr mode changes a moment to update the root window size.
-  sleep 1
-fi
 
 apply_wallpaper || exit 0
 

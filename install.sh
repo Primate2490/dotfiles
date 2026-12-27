@@ -14,7 +14,7 @@ die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 [ -f /etc/arch-release ] || die "This installer targets Arch Linux."
 [ "$(id -u)" -ne 0 ] || die "Run as a normal user with sudo (makepkg refuses to run as root)."
 command -v sudo >/dev/null 2>&1 || die "sudo is required."
-for dir in i3 polybar rofi scripts greeter themes; do
+for dir in alacritty fontconfig greeter i3 mpd newsboat nvim picom polybar rofi scripts systemd themes tmux zsh; do
   [ -d "$repo_dir/$dir" ] || die "Missing $dir in $repo_dir — run install.sh from the repo root."
 done
 
@@ -35,20 +35,22 @@ sudo pacman -Syu --noconfirm
 log "Installing Arch packages..."
 pacman_packages=(
   # Base / AUR bootstrap
-  base-devel git sudo
+  base-devel git sudo curl
+  # Shell, editor, applications
+  zsh neovim tmux librewolf libreoffice-fresh proton-vpn-cli
   # Xorg + display manager / greeter
   xorg-server xorg-xinit xorg-xrandr xorg-setxkbmap xorg-xsetroot
   lightdm lightdm-gtk-greeter
   # Core rice
   i3 polybar rofi alacritty feh libnotify
-  # Audio (PipeWire + pactl)
-  pipewire pipewire-pulse wireplumber pulseaudio-utils
+  # Audio (PulseAudio + pactl via libpulse; no PipeWire / pulseaudio-utils)
+  pulseaudio pulseaudio-alsa
   # Network / lock / compositor / media
   networkmanager network-manager-applet xss-lock i3lock picom
   mpd mpc ncmpcpp playerctl
   # Utilities used by scripts and configs
-  dex xclip xdotool scrot
-  neovim tmux newsboat
+  dex xclip xdotool scrot imagemagick
+  newsboat
 )
 sudo pacman -S --needed --noconfirm "${pacman_packages[@]}"
 
@@ -83,13 +85,32 @@ if ! command -v yay >/dev/null 2>&1; then
   (cd "$tmp_dir/yay-bin" && makepkg -si --noconfirm)
 fi
 
-log "Installing AUR packages (i3-autolayout, JetBrainsMono Nerd Font)..."
+log "Installing AUR packages (i3-autolayout, JetBrainsMono Nerd Font Mono)..."
 yay -S --needed --noconfirm i3-autolayout ttf-jetbrains-mono-nerd
+
+log "Setting JetBrainsMono Nerd Font Mono as the system font..."
+sudo install -d -m 755 /etc/fonts/conf.d
+sudo install -m 644 "$repo_dir/fontconfig/99-rice-jetbrains-mono.conf" /etc/fonts/conf.d/
 fc-cache -f
+
+log "Setting up zsh + Oh My Zsh..."
+if [ ! -f "$HOME/.zshrc" ]; then
+  cp "$repo_dir/zsh/zshrc" "$HOME/.zshrc"
+fi
+if [ ! -d "$HOME/.oh-my-zsh" ]; then
+  RUNZSH=no CHSH=no KEEP_ZSHRC=yes \
+    sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+fi
+zsh_bin="$(command -v zsh)"
+user_name="${USER:-$(id -un)}"
+current_shell="$(getent passwd "$user_name" | cut -d: -f7 || true)"
+if [ "$current_shell" != "$zsh_bin" ]; then
+  sudo chsh -s "$zsh_bin" "$user_name"
+fi
 
 log "Copying dotfiles to $config_dir..."
 mkdir -p "$config_dir"
-for item in alacritty greeter i3 mpd newsboat nvim picom polybar rofi scripts systemd themes tmux; do
+for item in alacritty fontconfig greeter i3 mpd newsboat nvim picom polybar rofi scripts systemd themes tmux; do
   cp -a "$repo_dir/$item" "$config_dir/"
 done
 find "$config_dir/scripts" "$config_dir/i3/scripts" "$config_dir/polybar" "$config_dir/rofi/scripts" \
@@ -128,16 +149,27 @@ fi
 tmux_rel=$(realpath --relative-to="$config_dir/tmux" "$oh_my_tmux/.tmux.conf")
 ln -sfn "$tmux_rel" "$config_dir/tmux/tmux.conf"
 
-# PipeWire user units are started on graphical login via systemd --user wants.
-for unit in pipewire.service pipewire-pulse.service wireplumber.service; do
-  [ -f "/usr/lib/systemd/user/$unit" ] || continue
-  ln -sfn "/usr/lib/systemd/user/$unit" "$config_dir/systemd/user/default.target.wants/$unit"
-done
+# PulseAudio user unit is started on graphical login via systemd --user wants.
+if [ -f "/usr/lib/systemd/user/pulseaudio.service" ]; then
+  ln -sfn "/usr/lib/systemd/user/pulseaudio.service" "$config_dir/systemd/user/default.target.wants/pulseaudio.service"
+fi
+
+# Configure the shared (system) mpd.service shipped by the mpd package.
+# The rice used to enable /usr/lib/systemd/user/mpd.service; drop that legacy unit.
+log "Configuring system mpd service..."
+sed "s|@HOME@|$HOME|g" "$repo_dir/mpd/mpd.conf" > "$tmp_dir/mpd.conf"
+sudo install -d -o mpd -g mpd -m 755 /var/lib/mpd/music /var/lib/mpd/playlists
+sudo install -m 644 "$tmp_dir/mpd.conf" /etc/mpd.conf
+# The system mpd user needs to traverse $HOME to reach ~/Music.
+chmod o+x "$HOME" 2>/dev/null || true
+systemctl --user disable --now mpd.service 2>/dev/null || true
+rm -f "$config_dir/systemd/user/default.target.wants/mpd.service"
 
 [ -f "$config_dir/themes/current" ] || printf 'nord\n' > "$config_dir/themes/current"
 
 log "Enabling services..."
 sudo systemctl enable --now NetworkManager
+sudo systemctl enable --now mpd
 sudo systemctl enable lightdm
 sudo systemctl set-default graphical.target
 for svc in vboxservice.service vmtoolsd.service; do
