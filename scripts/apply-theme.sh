@@ -77,6 +77,7 @@ white = "$FG"
 CONF
 
 # rofi theme (generated to match the rice)
+mkdir -p "$root/rofi/themes"
 cat > "$root/rofi/themes/$NAME.rasi" <<CONF
 * {
     bg:      ${BG}ee;
@@ -222,6 +223,7 @@ hi("GitSignsDelete",  { fg = c.urgent })
 CONF
 
 # opencode (keep config minimal, only theme name)
+mkdir -p "$root/opencode"
 cat > "$root/opencode/cli.json" <<JSON
 {
   "\$schema": "https://opencode.ai/v2/cli.json",

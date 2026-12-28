@@ -29,6 +29,7 @@ Installs packages from `pacman` (`zsh`, `neovim`, `librewolf`, `libreoffice-fres
 | Keys | Action |
 |---|---|
 | `Return`, `b`, `d`, `Shift+d` | Terminal, browser, launcher, run command |
+| `m` | ncmpcpp (floating music player) |
 | `Shift+t`, `Shift+w`, `Shift+x`, `Shift+s` | Theme / wallpaper / power / settings menus |
 | `Shift+m`, `Space` | Toggle picom / keyboard layout |
 | `Print`, `Shift+Print`, `Mod+Print` | Screenshot menu / area / window |

@@ -81,6 +81,7 @@ for_window [class="Nm-connection-editor"] floating enable
 for_window [class="Blueman-manager"] floating enable
 for_window [class="Lxappearance"] floating enable
 for_window [class="Nitrogen"] floating enable
+for_window [class="ncmpcpp"] floating enable, resize set 900 px 600 px, move position center
 for_window [title="Picture-in-Picture"] floating enable, sticky enable
 
 # start a terminal
@@ -88,6 +89,9 @@ bindsym $mod+Return exec $terminal
 
 # start a browser
 bindsym $mod+b exec $browser
+
+# start ncmpcpp in a floating window
+bindsym $mod+m exec --no-startup-id alacritty --class ncmpcpp --title ncmpcpp -e ncmpcpp
 
 # kill focused window
 bindsym $mod+c kill

@@ -8,6 +8,7 @@ readme="$root/README.md"
 text=$(cat <<'TXT'
 Super+Enter        Terminal (Alacritty)
 Super+b            Browser (LibreWolf)
+Super+m            Music player (ncmpcpp, floating)
 Super+d            App launcher (Rofi)
 Super+Shift+d      Run command (Rofi)
 Super+Shift+t      Theme selector
