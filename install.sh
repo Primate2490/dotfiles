@@ -110,10 +110,13 @@ fi
 
 log "Copying dotfiles to $config_dir..."
 mkdir -p "$config_dir"
+# Use trailing-slash copy so existing user files in a config dir are preserved
+# (e.g. opencode settings) and repo updates still refresh tracked files.
 for item in alacritty fontconfig greeter i3 mpd newsboat nvim picom polybar rofi scripts systemd themes tmux; do
-  cp -a "$repo_dir/$item" "$config_dir/"
+  mkdir -p "$config_dir/$item"
+  cp -a "$repo_dir/$item/." "$config_dir/$item/"
 done
-cp "$repo_dir/README.md" "$config_dir/README.md"
+cp -f "$repo_dir/README.md" "$config_dir/README.md"
 find "$config_dir/scripts" "$config_dir/i3/scripts" "$config_dir/polybar" "$config_dir/rofi/scripts" \
   -type f -name '*.sh' -exec chmod +x {} +
 
@@ -152,6 +155,7 @@ ln -sfn "$tmux_rel" "$config_dir/tmux/tmux.conf"
 
 # PulseAudio user unit is started on graphical login via systemd --user wants.
 if [ -f "/usr/lib/systemd/user/pulseaudio.service" ]; then
+  mkdir -p "$config_dir/systemd/user/default.target.wants"
   ln -sfn "/usr/lib/systemd/user/pulseaudio.service" "$config_dir/systemd/user/default.target.wants/pulseaudio.service"
 fi
 
