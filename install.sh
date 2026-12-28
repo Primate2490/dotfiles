@@ -88,11 +88,6 @@ fi
 log "Installing AUR packages (i3-autolayout, JetBrainsMono Nerd Font Mono)..."
 yay -S --needed --noconfirm i3-autolayout ttf-jetbrains-mono-nerd
 
-log "Setting JetBrainsMono Nerd Font Mono as the system font..."
-sudo install -d -m 755 /etc/fonts/conf.d
-sudo install -m 644 "$repo_dir/fontconfig/99-rice-jetbrains-mono.conf" /etc/fonts/conf.d/
-fc-cache -f
-
 log "Setting up zsh + Oh My Zsh..."
 if [ ! -f "$HOME/.zshrc" ]; then
   cp "$repo_dir/zsh/zshrc" "$HOME/.zshrc"
