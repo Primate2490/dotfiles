@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-root="$HOME/.config"
+root="${RICE_ROOT:-${XDG_CONFIG_HOME:-$HOME/.config}}"
 lock_color="2e3440"
 
 if [ -f "$root/themes/current" ]; then

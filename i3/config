@@ -14,7 +14,7 @@ set $browser librewolf
 set $terminal alacritty
 
 # Theme colors (managed by scripts/apply-theme.sh)
-include ~/.config/i3/colors/theme.conf
+include ${XDG_CONFIG_HOME:-$HOME/.config}/i3/colors/theme.conf
 
 # Font for window titles. Will also be used by the bar unless a different font
 # is used in the bar {} block below.
@@ -38,7 +38,7 @@ exec --no-startup-id sh -lc 'command -v dex >/dev/null 2>&1 && exec dex --autost
 
 # xss-lock grabs a logind suspend inhibit lock and will use i3lock to lock the
 # screen before suspend. Use loginctl lock-session to lock your screen. (optional)
-exec --no-startup-id sh -lc 'command -v xss-lock >/dev/null 2>&1 && exec xss-lock --transfer-sleep-lock -- ~/.config/i3/scripts/lock.sh'
+exec --no-startup-id sh -lc 'command -v xss-lock >/dev/null 2>&1 && exec xss-lock --transfer-sleep-lock -- ${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/lock.sh'
 
 
 # Use pactl to adjust volume in PulseAudio.
@@ -54,15 +54,15 @@ bindsym XF86AudioPrev exec --no-startup-id sh -lc 'command -v playerctl >/dev/nu
 
 # Keyboard layout (EN/RU) + toggle (Mod+Space)
 exec_always --no-startup-id setxkbmap -layout us
-bindsym $mod+space exec --no-startup-id ~/.config/i3/scripts/toggle-layout.sh
+bindsym $mod+space exec --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/toggle-layout.sh
 
-# Autostart (auto-select xrandr mode; ~/.config/i3/display.local.sh overrides it)
-exec_always --no-startup-id ~/.config/scripts/display-setup.sh
-exec_always --no-startup-id ~/.config/i3/scripts/set-wallpaper.sh
-exec_always --no-startup-id ~/.config/i3/scripts/run-if-cmd.sh picom -b
-exec_always --no-startup-id ~/.config/i3/scripts/run-if-cmd.sh nm-applet
-exec_always --no-startup-id ~/.config/i3/scripts/run-if-cmd.sh i3-autolayout autolayout
-exec_always --no-startup-id ~/.config/polybar/launch.sh
+# Autostart (auto-select xrandr mode; ${XDG_CONFIG_HOME:-$HOME/.config}/i3/display.local.sh overrides it)
+exec_always --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/scripts/display-setup.sh
+exec_always --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/set-wallpaper.sh
+exec_always --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/run-if-cmd.sh picom -b
+exec_always --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/run-if-cmd.sh nm-applet
+exec_always --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/run-if-cmd.sh i3-autolayout autolayout
+exec_always --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/polybar/launch.sh
 
 
 # scripts
@@ -97,19 +97,19 @@ bindsym $mod+m exec --no-startup-id alacritty --class ncmpcpp --title ncmpcpp -e
 bindsym $mod+c kill
 
 # app launcher (rofi)
-bindsym $mod+d exec --no-startup-id ~/.config/rofi/scripts/launcher.sh
-bindsym $mod+Shift+d exec --no-startup-id ~/.config/rofi/scripts/run.sh
-bindsym $mod+Shift+t exec --no-startup-id ~/.config/rofi/scripts/theme-selector.sh
-bindsym $mod+Shift+w exec --no-startup-id ~/.config/rofi/scripts/wallpaper-selector.sh
-bindsym $mod+Shift+x exec --no-startup-id ~/.config/rofi/scripts/powermenu.sh
-bindsym $mod+Shift+s exec --no-startup-id ~/.config/rofi/scripts/settings.sh
-bindsym Mod1+Tab exec --no-startup-id ~/.config/rofi/scripts/window-switcher.sh
-bindsym Mod1+Shift+Tab exec --no-startup-id ~/.config/rofi/scripts/window-switcher.sh prev
-bindsym Print exec --no-startup-id ~/.config/rofi/scripts/screenshot.sh
-bindsym Shift+Print exec --no-startup-id ~/.config/rofi/scripts/screenshot.sh area
-bindsym $mod+Print exec --no-startup-id ~/.config/rofi/scripts/screenshot.sh window
-bindsym $mod+Shift+v exec --no-startup-id ~/.config/rofi/scripts/clipboard.sh
-bindsym $mod+Shift+m exec --no-startup-id ~/.config/i3/scripts/toggle-picom.sh
+bindsym $mod+d exec --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/rofi/scripts/launcher.sh
+bindsym $mod+Shift+d exec --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/rofi/scripts/run.sh
+bindsym $mod+Shift+t exec --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/rofi/scripts/theme-selector.sh
+bindsym $mod+Shift+w exec --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/rofi/scripts/wallpaper-selector.sh
+bindsym $mod+Shift+x exec --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/rofi/scripts/powermenu.sh
+bindsym $mod+Shift+s exec --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/rofi/scripts/settings.sh
+bindsym Mod1+Tab exec --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/rofi/scripts/window-switcher.sh
+bindsym Mod1+Shift+Tab exec --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/rofi/scripts/window-switcher.sh prev
+bindsym Print exec --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/rofi/scripts/screenshot.sh
+bindsym Shift+Print exec --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/rofi/scripts/screenshot.sh area
+bindsym $mod+Print exec --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/rofi/scripts/screenshot.sh window
+bindsym $mod+Shift+v exec --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/rofi/scripts/clipboard.sh
+bindsym $mod+Shift+m exec --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/toggle-picom.sh
 
 # change focus
 bindsym $mod+j focus left
@@ -229,4 +229,4 @@ mode "resize" {
 
 bindsym $mod+r mode "resize"
 
-# Status bar is handled by Polybar (~/.config/polybar/launch.sh).
+# Status bar is handled by Polybar (${XDG_CONFIG_HOME:-$HOME/.config}/polybar/launch.sh).

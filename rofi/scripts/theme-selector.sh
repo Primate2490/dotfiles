@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-root="$HOME/.config"
+root="${RICE_ROOT:-${XDG_CONFIG_HOME:-$HOME/.config}}"
 current=""
 [ -f "$root/themes/current" ] && current=$(<"$root/themes/current")
 

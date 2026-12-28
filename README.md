@@ -12,9 +12,9 @@ cd dotfiles
 ./install.sh
 ```
 
-Installs packages from `pacman` (`zsh`, `neovim`, `librewolf`, `libreoffice-fresh`, `proton-vpn-cli`, `pulseaudio` + `libpulse` for `pactl`, no PipeWire/pulseaudio-utils; auto-detecting QEMU/VirtualBox/VMware guest graphics; modesetting + mesa on bare metal), bootstraps `yay` for `i3-autolayout` + `ttf-jetbrains-mono-nerd`, sets `JetBrainsMono Nerd Font Mono` as the system font (`/etc/fonts/conf.d/99-rice-jetbrains-mono.conf`) and in the terminal/bar/greeter, installs Oh My Zsh and makes `zsh` the default shell, copies the rice into `~/.config`, pulls wallpapers from [danihek/dh-wallpapers](https://github.com/danihek/dh-wallpapers) into `~/Pictures/wallpapers` (~1.1 GB; override with `WALLPAPER_DIR`/`WALLPAPER_REPO` or skip by pre-populating the folder), enables NetworkManager / the shared system `mpd.service` / LightDM with `graphical.target`, and themes the greeter. Reboot straight into the login screen.
+Installs packages from `pacman` (`zsh`, `neovim`, `librewolf`, `libreoffice-fresh`, `proton-vpn-cli`, `pulseaudio` + `libpulse` for `pactl` + `pavucontrol`, no PipeWire/pulseaudio-utils; auto-detecting QEMU/VirtualBox/VMware guest graphics; modesetting + mesa on bare metal), bootstraps `yay` for `i3-autolayout` + `ttf-jetbrains-mono-nerd`, sets `JetBrainsMono Nerd Font Mono` as the system font (`/etc/fonts/conf.d/99-rice-jetbrains-mono.conf`) and in the terminal/bar/greeter, installs Oh My Zsh and makes `zsh` the default shell, copies the rice (including this README) into `${XDG_CONFIG_HOME:-$HOME/.config}`, pulls wallpapers from [danihek/dh-wallpapers](https://github.com/danihek/dh-wallpapers) into `~/Pictures/wallpapers` (~1.1 GB; override with `WALLPAPER_DIR`/`WALLPAPER_REPO` or skip by pre-populating the folder), enables NetworkManager / the shared system `mpd.service` / LightDM with `graphical.target`, and themes the greeter. Reboot straight into the login screen.
 
-**Drop-in into an existing `~/.config`:** copy the config folders, ensure `*.sh` scripts are executable, restart i3, then optionally run `~/.config/scripts/install-greeter.sh`.
+**Drop-in into an existing config directory:** copy the config folders and `README.md`, ensure `*.sh` scripts are executable, restart i3, then optionally run `scripts/install-greeter.sh`.
 
 ## Themes
 
@@ -46,6 +46,6 @@ Installs packages from `pacman` (`zsh`, `neovim`, `librewolf`, `libreoffice-fres
 - **Polybar monitor:** `MONITOR=HDMI-1 ~/.config/polybar/launch.sh`.
 - **Dependency check:** `~/.config/scripts/check-deps.sh`.
 
-Core deps: `i3 polybar rofi alacritty feh xorg-xrandr xorg-setxkbmap pulseaudio libpulse lightdm-gtk-greeter zsh` + `ttf-jetbrains-mono-nerd` (AUR). Applications: `neovim librewolf libreoffice-fresh proton-vpn-cli`. Optional: `picom`, `NetworkManager`/`nm-applet`, `mpd`/`mpc`, `playerctl`, `xss-lock`/`i3lock`, `dex`, `i3-autolayout` (AUR), `scrot`/`maim`/`imagemagick`, `xclip`, clipboard managers. `install.sh` handles all of them.
+Core deps: `i3 polybar rofi alacritty feh xorg-xrandr xorg-setxkbmap pulseaudio libpulse pavucontrol lightdm-gtk-greeter zsh python` + `ttf-jetbrains-mono-nerd` (AUR). Applications: `neovim librewolf libreoffice-fresh proton-vpn-cli`. Optional: `picom`, `NetworkManager`/`nm-applet`, `mpd`/`mpc`, `playerctl`, `xss-lock`/`i3lock`, `dex`, `i3-autolayout` (AUR), `scrot`/`maim`/`imagemagick`, `xclip`, clipboard managers. `install.sh` handles all of them.
 
 MIT (see `LICENSE`).

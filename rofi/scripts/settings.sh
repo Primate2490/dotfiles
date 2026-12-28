@@ -1,15 +1,45 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-root="$HOME/.config"
+root="${RICE_ROOT:-${XDG_CONFIG_HOME:-$HOME/.config}}"
 have() { command -v "$1" >/dev/null 2>&1; }
+
+mpd_running() {
+  systemctl is-active --quiet mpd.service 2>/dev/null || pgrep -x mpd >/dev/null 2>&1
+}
+
+toggle_mpd() {
+  local action=start
+  if mpd_running; then
+    action=stop
+    if have mpc; then mpc stop >/dev/null 2>&1 || true; fi
+  fi
+
+  if [ "$(id -u)" -eq 0 ]; then
+    systemctl "$action" mpd.service
+  elif sudo -n systemctl "$action" mpd.service >/dev/null 2>&1; then
+    return 0
+  elif systemctl "$action" mpd.service >/dev/null 2>&1; then
+    return 0
+  elif have alacritty; then
+    alacritty --class mpd-service -e bash -c '
+      sudo systemctl "$1" mpd.service || {
+        printf "\nPress Enter to close..."
+        read -r _
+      }
+    ' _ "$action" >/dev/null 2>&1 &
+    disown || true
+  elif have notify-send; then
+    notify-send "MPD" "Run: sudo systemctl $action mpd.service" >/dev/null 2>&1 || true
+  fi
+}
 
 # Current values (best-effort)
 theme="unknown"; [ -f "$root/themes/current" ] && theme=$(<"$root/themes/current")
 layout=$(setxkbmap -query 2>/dev/null | awk '/layout:/{print $2; exit}')
 [ -n "${layout:-}" ] || layout="?"
 if pgrep -x picom >/dev/null 2>&1; then picom_state="on"; else picom_state="off"; fi
-if pgrep -x mpd >/dev/null 2>&1; then mpd_state="on"; else mpd_state="off"; fi
+if mpd_running; then mpd_state="on"; else mpd_state="off"; fi
 vol="n/a"
 mute="?"
 if have pactl; then
@@ -47,12 +77,7 @@ case "$choice" in
   "󰤨  Network menu")      exec "$root/polybar/scripts/net-menu.sh" ;;
   "  Power menu")        exec "$root/rofi/scripts/powermenu.sh" ;;
   "󰎆  MPD: "*"(start/stop)")
-    if pgrep -x mpd >/dev/null 2>&1; then
-      if have mpc; then mpc stop >/dev/null 2>&1 || true; fi
-      pkill -x mpd >/dev/null 2>&1 || true
-    else
-      exec "$root/i3/scripts/start-mpd.sh"
-    fi
+    toggle_mpd
     ;;
   "  Volume: "*)         # quick volume presets
     preset=$(printf '%s\n' '20%' '35%' '50%' '65%' '80%' '100%' | rofi -dmenu -i -p "" -mesg "Set volume" -theme-str 'window {width: 18%;} listview {lines:6;}') || exit 0

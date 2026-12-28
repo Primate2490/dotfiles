@@ -7,4 +7,4 @@ configuration {
     font: "JetBrainsMono Nerd Font Mono 12";
 }
 
-@theme "~/.config/rofi/themes/current.rasi"
+@theme "current.rasi"

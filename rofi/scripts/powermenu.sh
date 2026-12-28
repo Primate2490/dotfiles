@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-root="$HOME/.config"
+root="${RICE_ROOT:-${XDG_CONFIG_HOME:-$HOME/.config}}"
 
 options=$'  Lock\n󰍃  Logout\n󰤄  Suspend\n󰜉  Reboot\n  Shutdown'
 if command -v dm-tool >/dev/null 2>&1; then

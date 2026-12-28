@@ -3,7 +3,7 @@
 # Run after switching themes or wallpapers: ~/.config/scripts/install-greeter.sh
 set -euo pipefail
 
-root="${RICE_ROOT:-$HOME/.config}"
+root="${RICE_ROOT:-${XDG_CONFIG_HOME:-$HOME/.config}}"
 theme_dir="/usr/share/themes/rice-greeter"
 conf_dir="/etc/lightdm/lightdm-gtk-greeter.conf.d"
 conf_file="$conf_dir/99-rice.conf"

@@ -3,7 +3,7 @@
 # A machine-specific ~/.config/i3/display.local.sh still takes precedence if present.
 set -euo pipefail
 
-root="${RICE_ROOT:-$HOME/.config}"
+root="${RICE_ROOT:-${XDG_CONFIG_HOME:-$HOME/.config}}"
 local_script="$root/i3/display.local.sh"
 preferred_mode="${RICE_DISPLAY_MODE:-1920x1080}"
 
@@ -66,13 +66,17 @@ best_mode_for() {
 outputs=$(awk '$2 == "connected" { print $1 }' <<<"$query")
 [ -n "$outputs" ] || exit 0
 
-first=1
+primary_set=0
+if grep -Eq ' connected primary ' <<<"$query"; then
+  primary_set=1
+fi
 while IFS= read -r output; do
   [ -n "$output" ] || continue
   mode=$(best_mode_for "$output")
   [ -n "$mode" ] || continue
 
-  # Skip outputs already at the target mode (i3 reloads must not flicker).
+  # Skip mode changes for outputs already at the target mode (i3 reloads must
+  # not flicker), but still assign a primary output if none is set.
   current=$(awk -v out="$output" '
     $1 == out && $2 == "connected" {
       for (i = 3; i <= NF; i++) {
@@ -82,13 +86,16 @@ while IFS= read -r output; do
     }
   ' <<<"$query")
   if [ "${current%%+*}" = "$mode" ]; then
-    first=0
+    if [ "$primary_set" -eq 0 ]; then
+      xrandr --output "$output" --primary >/dev/null 2>&1 || true
+      primary_set=1
+    fi
     continue
   fi
 
-  if [ "$first" -eq 1 ]; then
+  if [ "$primary_set" -eq 0 ]; then
     xrandr --output "$output" --mode "$mode" --primary >/dev/null 2>&1 || true
-    first=0
+    primary_set=1
   else
     xrandr --output "$output" --mode "$mode" >/dev/null 2>&1 || true
   fi

@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-root="$HOME/.config"
+root="${RICE_ROOT:-${XDG_CONFIG_HOME:-$HOME/.config}}"
 state="$root/i3/current-wallpaper"
 wall_dir=$("$root/scripts/wallpaper-dir.sh" 2>/dev/null || printf '%s\n' "${WALLPAPER_DIR:-$HOME/Pictures/wallpapers}")
 wall=""
 
 # Match the active theme when falling back to a solid color
 fallback_bg="#2e3440"
-if [ -f "$HOME/.config/themes/current" ]; then
-  theme_name=$(<"$HOME/.config/themes/current")
-  theme_file="$HOME/.config/themes/$theme_name.env"
+if [ -f "$root/themes/current" ]; then
+  theme_name=$(<"$root/themes/current")
+  theme_file="$root/themes/$theme_name.env"
   if [ -n "${theme_name:-}" ] && [ -f "$theme_file" ]; then
     # shellcheck disable=SC1090
     . "$theme_file"
@@ -66,12 +66,13 @@ fi
 apply_wallpaper() {
   if [ -n "$wall" ] && command -v feh >/dev/null 2>&1; then
     # --bg-fill scales/crops the image to the exact current screen resolution.
-    feh --no-fehbg --bg-fill "$wall" >/dev/null 2>&1 || true
-    return 0
+    if feh --no-fehbg --bg-fill "$wall" >/dev/null 2>&1; then
+      return 0
+    fi
   fi
 
-  # Fallback: solid color (no bundled wallpaper required)
-  if [ -z "$wall" ] && command -v xsetroot >/dev/null 2>&1; then
+  # Fallback: solid color (no wallpaper, or feh missing/failed)
+  if command -v xsetroot >/dev/null 2>&1; then
     xsetroot -solid "$fallback_bg" >/dev/null 2>&1 || true
     return 0
   fi

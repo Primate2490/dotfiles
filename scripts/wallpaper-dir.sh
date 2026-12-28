@@ -3,7 +3,7 @@
 # Order: WALLPAPER_DIR -> ~/Pictures/wallpapers -> dir of i3/current-wallpaper.
 set -euo pipefail
 
-root="${RICE_ROOT:-$HOME/.config}"
+root="${RICE_ROOT:-${XDG_CONFIG_HOME:-$HOME/.config}}"
 state="$root/i3/current-wallpaper"
 
 for dir in "${WALLPAPER_DIR:-}" "$HOME/Pictures/wallpapers"; do

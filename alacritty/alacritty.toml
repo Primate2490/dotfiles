@@ -1,7 +1,7 @@
-# ~/.config/alacritty/alacritty.toml
+# $XDG_CONFIG_HOME/alacritty/alacritty.toml
 
 [general]
-import = ["~/.config/alacritty/colors/theme.toml"]
+import = ["colors/theme.toml"]
 
 [font]
 size = 8

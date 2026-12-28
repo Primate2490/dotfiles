@@ -2,7 +2,7 @@
 set -euo pipefail
 
 theme="${1:-}"
-root="$HOME/.config"
+root="${RICE_ROOT:-${XDG_CONFIG_HOME:-$HOME/.config}}"
 theme_file="$root/themes/$theme.env"
 
 if [ -z "$theme" ] || [ ! -f "$theme_file" ]; then
@@ -16,6 +16,7 @@ fi
 . "$theme_file"
 
 # i3 colors (include defines colors and applies window colors)
+mkdir -p "$root/i3/colors"
 cat > "$root/i3/colors/theme.conf" <<CONF
 set \$bg      $BG
 set \$bg_alt  $BG_ALT
@@ -31,6 +32,7 @@ client.urgent           \$urgent \$urgent \$bg     \$urgent \$urgent
 CONF
 
 # polybar colors
+mkdir -p "$root/polybar/colors"
 cat > "$root/polybar/colors/theme.ini" <<CONF
 [theme]
 background = $BG
@@ -42,6 +44,7 @@ dim = $FG_DIM
 CONF
 
 # alacritty colors
+mkdir -p "$root/alacritty/colors"
 cat > "$root/alacritty/colors/theme.toml" <<CONF
 [colors.primary]
 background = "$BG"
@@ -175,6 +178,7 @@ CONF
 ln -sfn "$NAME.rasi" "$root/rofi/themes/current.rasi"
 
 # neovim (small generated colorscheme, no plugins needed)
+mkdir -p "$root/nvim/colors"
 cat > "$root/nvim/colors/current.lua" <<CONF
 vim.cmd("hi clear")
 if vim.fn.exists("syntax_on") == 1 then vim.cmd("syntax reset") end
@@ -222,9 +226,38 @@ hi("GitSignsChange",  { fg = c.yellow })
 hi("GitSignsDelete",  { fg = c.urgent })
 CONF
 
-# opencode (keep config minimal, only theme name)
+# opencode (update only the theme and preserve other CLI settings)
 mkdir -p "$root/opencode"
-cat > "$root/opencode/cli.json" <<JSON
+cli_json="$root/opencode/cli.json"
+if command -v python3 >/dev/null 2>&1; then
+  OPENCODE_THEME="$OPENCODE_THEME" python3 - "$cli_json" <<'PY'
+import json
+import os
+import sys
+
+path = sys.argv[1]
+data = {}
+try:
+    with open(path, encoding="utf-8") as f:
+        loaded = json.load(f)
+    if isinstance(loaded, dict):
+        data = loaded
+except (OSError, ValueError):
+    pass
+data["$schema"] = "https://opencode.ai/v2/cli.json"
+theme = data.get("theme")
+if not isinstance(theme, dict):
+    theme = {}
+theme["name"] = os.environ["OPENCODE_THEME"]
+data["theme"] = theme
+tmp = f"{path}.tmp"
+with open(tmp, "w", encoding="utf-8") as f:
+    json.dump(data, f, indent=2)
+    f.write("\n")
+os.replace(tmp, path)
+PY
+else
+  cat > "$cli_json" <<JSON
 {
   "\$schema": "https://opencode.ai/v2/cli.json",
   "theme": {
@@ -232,6 +265,7 @@ cat > "$root/opencode/cli.json" <<JSON
   }
 }
 JSON
+fi
 
 # greeter (LightDM GTK greeter theme + drop-in config, deployed with scripts/install-greeter.sh)
 mkdir -p "$root/greeter"
@@ -255,7 +289,7 @@ cat > "$root/greeter/theme.css" <<CSS
 .lightdm-gtk-greeter {
     background-color: transparent;
     color: @rice_fg;
-    font: 11px "JetBrainsMono Nerd Font Mono Mono", monospace;
+    font: 11px "JetBrainsMono Nerd Font Mono", monospace;
 }
 
 /* Top panel (Polybar tone) */
@@ -266,14 +300,14 @@ cat > "$root/greeter/theme.css" <<CSS
     box-shadow: none;
     text-shadow: none;
     icon-shadow: none;
-    font: 11px "JetBrainsMono Nerd Font Mono Mono", monospace;
+    font: 11px "JetBrainsMono Nerd Font Mono", monospace;
 }
 
 #panel_window .menubar,
 #panel_window .menubar > .menuitem {
     background-color: transparent;
     color: @rice_fg;
-    font: 11px "JetBrainsMono Nerd Font Mono Mono", monospace;
+    font: 11px "JetBrainsMono Nerd Font Mono", monospace;
     text-shadow: none;
     icon-shadow: none;
 }
@@ -350,7 +384,7 @@ cat > "$root/greeter/theme.css" <<CSS
 /* User selector */
 #login_window #user_combobox {
     color: @rice_fg;
-    font: 15px "JetBrainsMono Nerd Font Mono Mono", monospace;
+    font: 15px "JetBrainsMono Nerd Font Mono", monospace;
 }
 
 #login_window #user_combobox .button,
@@ -376,7 +410,7 @@ cat > "$root/greeter/theme.css" <<CSS
     padding: 8px 10px;
     box-shadow: none;
     caret-color: @rice_accent;
-    font: 12px "JetBrainsMono Nerd Font Mono Mono", monospace;
+    font: 12px "JetBrainsMono Nerd Font Mono", monospace;
 }
 
 #login_window #prompt_entry:focus {
@@ -403,7 +437,7 @@ cat > "$root/greeter/theme.css" <<CSS
     padding: 6px 18px;
     box-shadow: none;
     text-shadow: none;
-    font: 12px "JetBrainsMono Nerd Font Mono Mono", monospace;
+    font: 12px "JetBrainsMono Nerd Font Mono", monospace;
 }
 
 #login_window .button:hover,
@@ -432,7 +466,7 @@ cat > "$root/greeter/theme.css" <<CSS
     background-color: @rice_urgent;
     color: @rice_bg;
     border: none;
-    font: bold 11px "JetBrainsMono Nerd Font Mono Mono", monospace;
+    font: bold 11px "JetBrainsMono Nerd Font Mono", monospace;
 }
 CSS
 
@@ -449,7 +483,7 @@ indicators=~session;~layout;~a11y;~power;~clock
 clock-format=%a %H:%M
 panel-position=top
 position=50% 50%
-hide-user-image=false
+hide-user-image=true
 round-user-image=true
 default-session=i3
 CONF
@@ -616,9 +650,9 @@ if [ "${RICE_GREETER_NO_INSTALL:-0}" != "1" ] && \
   if [ "$(id -u)" -eq 0 ] || sudo -n true 2>/dev/null; then
     "$root/scripts/install-greeter.sh" >/dev/null 2>&1 || true
   elif command -v notify-send >/dev/null 2>&1; then
-    notify-send "Greeter theme updated" "Run ~/.config/scripts/install-greeter.sh to apply it to the login screen." || true
+    notify-send "Greeter theme updated" "Run $root/scripts/install-greeter.sh to apply it to the login screen." || true
   else
-    printf 'Greeter theme updated; run ~/.config/scripts/install-greeter.sh to apply it to the login screen.\n'
+    printf 'Greeter theme updated; run %s/scripts/install-greeter.sh to apply it to the login screen.\n' "$root"
   fi
 fi
 

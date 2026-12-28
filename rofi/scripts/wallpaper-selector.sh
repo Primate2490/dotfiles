@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-root="$HOME/.config"
+root="${RICE_ROOT:-${XDG_CONFIG_HOME:-$HOME/.config}}"
 wall_dir=$("$root/scripts/wallpaper-dir.sh" 2>/dev/null || printf '%s\n' "${WALLPAPER_DIR:-$HOME/Pictures/wallpapers}")
 state="$root/i3/current-wallpaper"
 
@@ -28,5 +28,5 @@ feh --bg-fill "$choice"
 
 # Keep the greeter wallpaper in sync when the rice greeter is installed
 if [ -f /etc/lightdm/lightdm-gtk-greeter.conf.d/99-rice.conf ] && sudo -n true 2>/dev/null; then
-  "$HOME/.config/scripts/install-greeter.sh" >/dev/null 2>&1 || true
+  "$root/scripts/install-greeter.sh" >/dev/null 2>&1 || true
 fi

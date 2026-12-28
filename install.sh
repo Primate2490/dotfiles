@@ -44,12 +44,12 @@ pacman_packages=(
   # Core rice
   i3 polybar rofi alacritty feh libnotify
   # Audio (PulseAudio + pactl via libpulse; no PipeWire / pulseaudio-utils)
-  pulseaudio pulseaudio-alsa
+  pulseaudio pulseaudio-alsa pavucontrol
   # Network / lock / compositor / media
   networkmanager network-manager-applet xss-lock i3lock picom
   mpd mpc ncmpcpp playerctl
   # Utilities used by scripts and configs
-  dex xclip xdotool scrot imagemagick
+  dex xclip xdotool scrot imagemagick python
   newsboat
 )
 sudo pacman -S --needed --noconfirm "${pacman_packages[@]}"
@@ -113,6 +113,7 @@ mkdir -p "$config_dir"
 for item in alacritty fontconfig greeter i3 mpd newsboat nvim picom polybar rofi scripts systemd themes tmux; do
   cp -a "$repo_dir/$item" "$config_dir/"
 done
+cp "$repo_dir/README.md" "$config_dir/README.md"
 find "$config_dir/scripts" "$config_dir/i3/scripts" "$config_dir/polybar" "$config_dir/rofi/scripts" \
   -type f -name '*.sh' -exec chmod +x {} +
 

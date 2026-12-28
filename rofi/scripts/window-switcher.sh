@@ -49,6 +49,19 @@ def save_state():
         json.dump(state, f)
     os.replace(tmp, state_path)
 
+def focus(wid):
+    if wid is None:
+        return
+    try:
+        wid_int = int(wid)
+    except (TypeError, ValueError):
+        return
+    try:
+        subprocess.run(["i3-msg", f"[id={hex(wid_int)}] focus"],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError:
+        pass
+
 if retv == 10:  # Alt+Tab / Down / Ctrl+n
     idx = (idx + 1) % len(windows)
     state["index"] = idx
@@ -57,14 +70,24 @@ elif retv == 11:  # Alt+Shift+Tab / Up / Ctrl+p
     idx = (idx - 1) % len(windows)
     state["index"] = idx
     save_state()
-elif retv == 1:  # Accept: focus the selected window and close rofi
-    wid = windows[idx].get("wid")
-    if wid is not None:
-        try:
-            subprocess.run(["i3-msg", f"[id={hex(int(wid))}] focus"],
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        except OSError:
-            pass
+elif retv in (12, 13):  # Return/KP_Enter or Alt release: commit tracked selection
+    focus(windows[idx].get("wid"))
+    sys.exit(0)
+elif retv == 1:  # Mouse accept: commit the clicked row
+    clicked = None
+    info = os.environ.get("ROFI_INFO", "")
+    try:
+        info_wid = int(info)
+    except (TypeError, ValueError):
+        info_wid = None
+    if info_wid is not None:
+        for win in windows:
+            if win.get("wid") == info_wid:
+                clicked = win
+                break
+    if clicked is None:
+        clicked = windows[idx]
+    focus(clicked.get("wid"))
     sys.exit(0)
 elif retv != 0:
     sys.exit(0)
@@ -107,9 +130,15 @@ for win in visible:
     text = clean(win.get("title")) or label
     # Row text stays hidden via theme; icon is what is shown in each block.
     out.write(f"{label}  {text}".encode("utf-8"))
+    extras = []
     icon = clean(win.get("icon"))
     if icon:
-        out.write(b"\x00icon\x1f" + icon.encode("utf-8"))
+        extras.append(f"icon\x1f{icon}")
+    wid = win.get("wid")
+    if wid is not None:
+        extras.append(f"info\x1f{wid}")
+    if extras:
+        out.write(b"\x00" + "\x1f".join(extras).encode("utf-8"))
     out.write(b"\n")
 PY
 fi
@@ -267,13 +296,13 @@ if active and active[0] in client_set:
 wids += [w for w in clients if w not in wids]
 
 if len(wids) > 1:
-    if direction == 'prev':
-        ordered = [wids[-1]] + wids[:-1]
-    else:
-        # Row 0 = next MRU window; row 1 = current window (still selectable).
-        ordered = [wids[1], wids[0]] + wids[2:]
+    # MRU candidates first, current window last. Cycling wraps through all
+    # windows, including the current one, without skipping or duplicating rows.
+    ordered = wids[1:] + [wids[0]]
+    start_idx = len(ordered) - 2 if direction == 'prev' else 0
 else:
     ordered = wids
+    start_idx = 0
 
 def focus(wid):
     try:
@@ -287,7 +316,7 @@ def focus(wid):
 deadline = time.monotonic() + 0.06
 while True:
     if not (mod_state() & 8):
-        focus(ordered[0])
+        focus(ordered[start_idx])
         sys.exit(0)
     if time.monotonic() >= deadline:
         break
@@ -376,7 +405,7 @@ for wid in ordered:
 
 fd, state_path = tempfile.mkstemp(prefix='rice-alt-tab-', suffix='.json')
 with os.fdopen(fd, 'w', encoding='utf-8') as f:
-    json.dump({'index': 0, 'windows': windows}, f)
+    json.dump({'index': start_idx, 'windows': windows}, f)
 
 env = os.environ.copy()
 env['RICE_ALT_TAB_STATE'] = state_path
@@ -452,9 +481,11 @@ try:
          '-show-icons',
          '-no-custom',
          '-kb-cancel', 'Alt+Escape,Escape',
-         '-kb-accept-entry', '!Alt_L,!Alt_R,!Alt+Alt_L,!Alt+Alt_R,Return,KP_Enter',
+         '-kb-accept-entry', '',
          '-kb-custom-1', 'Alt+Tab,Down,Control+n',
          '-kb-custom-2', 'Alt+Shift+Tab,Up,Control+p',
+         '-kb-custom-3', 'Return,KP_Enter',
+         '-kb-custom-4', '!Alt_L,!Alt_R,!Alt+Alt_L,!Alt+Alt_R',
          '-kb-row-down', '', '-kb-row-up', '',
          '-kb-element-next', '', '-kb-element-prev', '',
          '-theme-str', theme_str],
@@ -474,7 +505,7 @@ try:
                 except subprocess.TimeoutExpired:
                     proc.kill()
                     proc.wait()
-                focus(ordered[0])
+                focus(ordered[start_idx])
                 sys.exit(0)
             # Rofi is up: trigger its Alt-release accept binding immediately.
             xtst.XTestFakeKeyEvent(d, alt_kc, 0, 0)

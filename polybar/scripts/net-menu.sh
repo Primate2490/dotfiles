@@ -25,10 +25,15 @@ menu() {
   echo "──────────"
 
   # Active/saved connections
-  while IFS=: read -r name type; do
+  while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    case "$line" in *:*) ;; *) continue ;; esac
+    type=${line##*:}
+    name=${line%:*}
+    name=${name//\\:/:}
     [ -n "$name" ] || continue
     case "$type" in
-      wifi) echo "󱛃  Saved: $name" ;;
+      wifi|"802-11-wireless") echo "󱛃  Saved: $name" ;;
       ethernet|"802-3-ethernet") echo "󰈀  Saved: $name" ;;
     esac
   done < <(nmcli -t -f NAME,TYPE connection show 2>/dev/null)
@@ -36,15 +41,26 @@ menu() {
   # Wi-Fi networks
   if [ "$wifi_radio" = "enabled" ]; then
     echo "──────────"
-    nmcli -t -f IN-USE,SSID,SECURITY,SIGNAL dev wifi list --rescan yes 2>/dev/null | awk -F: '
-      NF {
-        inuse=$1; ssid=$2; sec=$3; sig=$4;
+    nmcli -t -f IN-USE,SSID,SECURITY,SIGNAL dev wifi list --rescan yes 2>/dev/null | awk '
+      {
+        raw=$0; n=0; field=""; esc=0;
+        for (i=1; i<=length(raw); i++) {
+          c=substr(raw, i, 1);
+          if (esc) { field=field c; esc=0; }
+          else if (c=="\\") { esc=1; }
+          else if (c==":") { f[++n]=field; field=""; }
+          else { field=field c; }
+        }
+        f[++n]=field;
+        if (n < 4) next;
+        inuse=f[1]; ssid=f[2]; sec=f[3]; sig=f[4];
         gsub(/^ +| +$/, "", ssid);
         if (ssid=="" || ssid=="--") next;
-        icon = (inuse=="*") ? "" : "";
-        lock = (sec=="" || sec=="--") ? "" : "";
-        printf "%s  %s  [%s %s%%]\n", icon, ssid, lock, sig;
-      }' | awk '!seen[$0]++'
+        icon=(inuse=="*") ? "" : "";
+        lock=(sec=="" || sec=="--") ? "" : "";
+        out=sprintf("%s  %s  [%s %s%%]", icon, ssid, lock, sig);
+        if (!seen[out]++) print out;
+      }'
   fi
 }
 
@@ -72,7 +88,7 @@ case "$choice" in
     meta="${rest##*\[}"
     meta="${meta%\]}"
     lock="${meta%% *}"
-    if nmcli -t -f NAME,TYPE connection show | grep -Fxq "${ssid}:802-11-wireless" || nmcli -t -f NAME connection show | grep -Fxq "$ssid"; then
+    if nmcli connection show id "$ssid" >/dev/null 2>&1; then
       nmcli connection up id "$ssid" >/dev/null 2>&1 || notify "Failed to connect: $ssid"
     elif [ "$lock" = "" ]; then
       nmcli dev wifi connect "$ssid" >/dev/null 2>&1 || notify "Failed to connect: $ssid"
