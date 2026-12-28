@@ -229,8 +229,9 @@ CONF
 # opencode (update only the theme and preserve other CLI settings)
 mkdir -p "$root/opencode"
 cli_json="$root/opencode/cli.json"
+opencode_theme="${OPENCODE_THEME:-$NAME}"
 if command -v python3 >/dev/null 2>&1; then
-  OPENCODE_THEME="$OPENCODE_THEME" python3 - "$cli_json" <<'PY'
+  OPENCODE_THEME="$opencode_theme" python3 - "$cli_json" <<'PY'
 import json
 import os
 import sys
@@ -261,7 +262,7 @@ else
 {
   "\$schema": "https://opencode.ai/v2/cli.json",
   "theme": {
-    "name": "$OPENCODE_THEME"
+    "name": "$opencode_theme"
   }
 }
 JSON

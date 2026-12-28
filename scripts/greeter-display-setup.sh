@@ -8,6 +8,7 @@
 #
 # Invoked by LightDM as root with DISPLAY and XAUTHORITY set. The optional
 # argument is the path to the user's i3/display.local.sh override.
+set -euo pipefail
 
 display_script=${1:-}
 auto_script="$(dirname -- "$0")/rice-display-auto.sh"
