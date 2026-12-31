@@ -1,0 +1,12 @@
+[Icon Theme]
+Name=rice-status
+Comment=Rice custom status icons (inherits Adwaita)
+Inherits=Adwaita,hicolor
+Directories=scalable/status
+
+[scalable/status]
+Context=Status
+Size=20
+MinSize=16
+MaxSize=512
+Type=Scalable
