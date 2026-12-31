@@ -107,13 +107,18 @@ log "Copying dotfiles to $config_dir..."
 mkdir -p "$config_dir"
 # Use trailing-slash copy so existing user files in a config dir are preserved
 # (e.g. opencode settings) and repo updates still refresh tracked files.
-for item in alacritty greeter i3 mpd newsboat nvim picom polybar rofi scripts systemd themes tmux; do
+for item in alacritty greeter i3 icons mpd newsboat nvim picom polybar rofi scripts systemd themes tmux; do
   mkdir -p "$config_dir/$item"
   cp -a "$repo_dir/$item/." "$config_dir/$item/"
 done
 cp -f "$repo_dir/README.md" "$config_dir/README.md"
 find "$config_dir/scripts" "$config_dir/i3/scripts" "$config_dir/polybar" "$config_dir/rofi/scripts" \
   -type f -name '*.sh' -exec chmod +x {} +
+
+# Install custom status icon theme (used by nm-applet) where GTK can find it.
+mkdir -p "${XDG_DATA_HOME:-$HOME/.local/share}/icons"
+rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}/icons/rice-status"
+cp -r "$config_dir/icons/rice-status" "${XDG_DATA_HOME:-$HOME/.local/share}/icons/rice-status"
 
 # Images must sit directly in the wallpaper directory: wallpaper-selector.sh,
 # set-wallpaper.sh and install-greeter.sh all scan it with -maxdepth 1.
@@ -166,6 +171,7 @@ systemctl --user disable --now mpd.service 2>/dev/null || true
 rm -f "$config_dir/systemd/user/default.target.wants/mpd.service"
 
 [ -f "$config_dir/themes/current" ] || printf 'nord\n' > "$config_dir/themes/current"
+RICE_ROOT="$config_dir" "$config_dir/scripts/apply-theme.sh" "$(<"$config_dir/themes/current")" >/dev/null 2>&1 || true
 
 log "Enabling services..."
 sudo systemctl enable --now NetworkManager

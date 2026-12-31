@@ -59,7 +59,7 @@ menu() {
 󰍜  Toggle picom: ${picom_state}
 󰎆  MPD: ${mpd_state} (start/stop)
 󰌌  Keybinds cheatsheet
-󰤨  Network menu
+󰤨  Network settings
   Power menu
 MENU
 }
@@ -74,7 +74,14 @@ case "$choice" in
   "󰍜  Toggle picom: "*)   exec "$root/i3/scripts/toggle-picom.sh" ;;
   "󰌌  Keybinds cheatsheet")
     exec "$root/rofi/scripts/cheatsheet.sh" ;;
-  "󰤨  Network menu")      exec "$root/polybar/scripts/net-menu.sh" ;;
+  "󰤨  Network settings")
+    if command -v nm-connection-editor >/dev/null 2>&1; then
+      exec nm-connection-editor
+    elif command -v nmtui >/dev/null 2>&1; then
+      exec alacritty -e nmtui
+    else
+      exec rofi -e "Install nm-connection-editor (network-manager-applet) or nmtui."
+    fi ;;
   "  Power menu")        exec "$root/rofi/scripts/powermenu.sh" ;;
   "󰎆  MPD: "*"(start/stop)")
     toggle_mpd
