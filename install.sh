@@ -213,12 +213,14 @@ system-db:local
 PROFILE
 sudo tee /etc/dconf/db/local.d/99-rice-ibus >/dev/null <<'DCONF'
 [org.freedesktop/ibus/general]
-use-system-keyboard-layout=true
-preload-engines=['hangul']
+# IBus sets the XKB layout (us / ru / kr) per engine
+use-system-keyboard-layout=false
+preload-engines=['xkb:us::eng', 'xkb:ru::rus', 'hangul']
 
 [org.freedesktop/ibus/general/hotkey]
-# Leave Super+Space to i3's XKB layout switcher
+# Leave Super+Space to i3's layout switcher
 triggers=@as []
+next-engine=@as []
 DCONF
 sudo dconf update
 
