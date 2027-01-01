@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cur=$(setxkbmap -query | awk '/layout:/{print $2; exit}')
-if [ "$cur" = "ru" ]; then
-  setxkbmap us
-else
-  setxkbmap ru
-fi
+layout=$(setxkbmap -query | awk '/layout:/{print $2; exit}')
+case "$layout" in
+  *ru*) setxkbmap -layout us,ru ;;
+  *)    setxkbmap -layout ru,us ;;
+esac

@@ -52,8 +52,9 @@ bindsym XF86AudioPlay exec --no-startup-id sh -lc 'command -v playerctl >/dev/nu
 bindsym XF86AudioNext exec --no-startup-id sh -lc 'command -v playerctl >/dev/null 2>&1 && playerctl next'
 bindsym XF86AudioPrev exec --no-startup-id sh -lc 'command -v playerctl >/dev/null 2>&1 && playerctl previous'
 
-# Keyboard layout (EN/RU) - native XKB toggle (fast, no script on hotkey)
-exec --no-startup-id setxkbmap -layout us,ru -option grp:win_space_toggle
+# Keyboard layout (EN/RU) - toggle on Super+Space (script avoids grabbing Super+Shift+Space)
+exec --no-startup-id setxkbmap -layout us,ru
+bindsym $mod+space exec --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/toggle-layout.sh
 
 # Autostart (auto-select xrandr mode; ${XDG_CONFIG_HOME:-$HOME/.config}/i3/display.local.sh overrides it)
 exec_always --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/scripts/display-setup.sh
@@ -102,8 +103,8 @@ bindsym $mod+Shift+t exec --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/rofi
 bindsym $mod+Shift+w exec --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/rofi/scripts/wallpaper-selector.sh
 bindsym $mod+Shift+x exec --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/rofi/scripts/powermenu.sh
 bindsym $mod+Shift+s exec --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/rofi/scripts/settings.sh
-bindsym Mod1+Tab focus next
-bindsym Mod1+Shift+Tab focus prev
+bindsym Mod1+Tab exec --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/cycle-window.sh next
+bindsym Mod1+Shift+Tab exec --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/cycle-window.sh prev
 bindsym Print exec --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/rofi/scripts/screenshot.sh
 bindsym Shift+Print exec --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/rofi/scripts/screenshot.sh area
 bindsym $mod+Print exec --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/rofi/scripts/screenshot.sh window
