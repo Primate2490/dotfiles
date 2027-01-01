@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Toggle active XKB group (US/RU) without XKB grab options (so Super+Shift+Space still works).
+# Cycle active XKB group (US/RU/KR) without XKB grab options (so Super+Shift+Space still works).
 # Uses XkbLockGroup via ctypes; falls back to setxkbmap if unavailable.
 python3 - <<'PY'
 import ctypes
+import subprocess
 import sys
 
 class XkbStateRec(ctypes.Structure):
@@ -24,6 +25,18 @@ class XkbStateRec(ctypes.Structure):
         ("compat_lookup_mods", ctypes.c_ubyte),
         ("ptr_buttons", ctypes.c_ushort),
     ]
+
+try:
+    query = subprocess.check_output(["setxkbmap", "-query"], text=True)
+except (OSError, subprocess.CalledProcessError):
+    query = ""
+
+groups = 2
+for line in query.splitlines():
+    if line.startswith("layout:"):
+        groups = len(line.split(":", 1)[1].strip().split(","))
+        break
+groups = max(groups, 2)
 
 try:
     lib = ctypes.cdll.LoadLibrary("libX11.so.6")
@@ -51,22 +64,23 @@ if lib.XkbGetState(d, 0x0100, ctypes.byref(state)) != 0:
     lib.XCloseDisplay(d)
     raise SystemExit(1)
 
-# Toggle between group 0 (us) and 1 (ru). If more groups exist, cycle.
-# We assume 2 layouts (us,ru) as configured by this rice.
-current = state.locked_group
-# determine number of groups from layout string is not available here;
-# for this rice it's always 2.
-target = 0 if current == 1 else 1
+target = (state.locked_group + 1) % groups
 lib.XkbLockGroup(d, 0x0100, target)
 lib.XFlush(d)
 lib.XCloseDisplay(d)
 PY
 status=$?
 if [ "$status" -ne 0 ]; then
-  # Fallback: simple single-layout toggle
-  layout=$(setxkbmap -query | awk '/layout:/{print $2; exit}')
-  case "$layout" in
-    *ru*) setxkbmap -layout us ;;
-    *)    setxkbmap -layout ru ;;
+  # Fallback: cycle single-layout setxkbmap (us -> ru -> kr -> us)
+  state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/rice"
+  state_file="$state_dir/layout"
+  mkdir -p "$state_dir"
+  prev=$(cat "$state_file" 2>/dev/null || printf 'us')
+  case "$prev" in
+    us) next=ru ;;
+    ru) next=kr ;;
+    *)  next=us ;;
   esac
+  setxkbmap "$next"
+  printf '%s\n' "$next" > "$state_file"
 fi

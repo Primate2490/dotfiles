@@ -17,7 +17,7 @@ print_group() {
 }
 
 printf 'Dependency check for this i3 rice\n'
-print_group "Required (core)" i3 polybar rofi alacritty feh xrandr pactl setxkbmap zsh python3
+print_group "Required (core)" i3 polybar rofi alacritty feh xrandr pactl setxkbmap ibus zsh python3
 print_group "Applications" nvim librewolf libreoffice protonvpn
 print_group "Recommended" picom nmcli pavucontrol i3lock xss-lock mpd mpc playerctl convert
 print_group "Optional utilities" nm-applet dex i3-autolayout scrot maim import xclip xdotool notify-send clipmenu greenclip copyq nmtui

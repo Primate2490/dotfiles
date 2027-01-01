@@ -50,6 +50,8 @@ pacman_packages=(
   mpd mpc ncmpcpp playerctl
   # Utilities used by scripts and configs
   dex xclip xdotool scrot imagemagick python
+  # Input method (IBus + Korean Hangul engine)
+  ibus ibus-hangul
   # Flatpak + Asian fonts
   flatpak
   adobe-source-han-serif-cn-fonts adobe-source-han-serif-jp-fonts
@@ -189,6 +191,35 @@ sudo install -m 644 "$repo_dir/systemd/resolved.conf.d/99-rice-quad9.conf" /etc/
 sudo ln -sfn /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
 sudo systemctl enable --now systemd-resolved
 sudo systemctl restart systemd-resolved
+
+# Make IBus the default input method (GTK/Qt/XIM) and enable the Hangul engine.
+log "Configuring IBus (default input method + Korean Hangul)..."
+if ! sudo grep -q '^# >>> rice-ibus >>>$' /etc/environment 2>/dev/null; then
+  sudo tee -a /etc/environment >/dev/null <<'ENV'
+
+# >>> rice-ibus >>>
+GTK_IM_MODULE=ibus
+QT_IM_MODULE=ibus
+XMODIFIERS=@im=ibus
+DEFAULT_IM_MODULE=ibus
+# <<< rice-ibus <<<
+ENV
+fi
+sudo install -d -m 755 /etc/dconf/profile /etc/dconf/db/local.d
+sudo tee /etc/dconf/profile/user >/dev/null <<'PROFILE'
+user-db:user
+system-db:local
+PROFILE
+sudo tee /etc/dconf/db/local.d/99-rice-ibus >/dev/null <<'DCONF'
+[org.freedesktop/ibus/general]
+use-system-keyboard-layout=true
+preload-engines=['hangul']
+
+[org.freedesktop/ibus/general/hotkey]
+# Leave Super+Space to i3's XKB layout switcher
+triggers=[]
+DCONF
+sudo dconf update
 
 log "Enabling services..."
 sudo systemctl enable --now NetworkManager

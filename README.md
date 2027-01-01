@@ -12,7 +12,7 @@ cd dotfiles
 ./install.sh
 ```
 
-Installs packages from `pacman` (`zsh`, `neovim`, `librewolf`, `libreoffice-fresh`, `proton-vpn-cli`, `pulseaudio` + `libpulse` for `pactl` + `pavucontrol`, no PipeWire/pulseaudio-utils; auto-detecting QEMU/VirtualBox/VMware guest graphics; modesetting + mesa on bare metal), bootstraps `yay` for `i3-autolayout` + `ttf-jetbrains-mono-nerd`, installs the Adobe Source Han Serif CJK font packages and Flatpak with Chaski (`com.a_chacon.chaski` from Flathub), sets `JetBrainsMono Nerd Font Mono` as the system font (`/etc/fonts/conf.d/99-rice-jetbrains-mono.conf`) and in the terminal/bar/greeter, installs Oh My Zsh and makes `zsh` the default shell, copies the rice (including this README) into `${XDG_CONFIG_HOME:-$HOME/.config}`, pulls wallpapers from [danihek/dh-wallpapers](https://github.com/danihek/dh-wallpapers) into `~/Pictures/wallpapers` (~1.1 GB; override with `WALLPAPER_DIR`/`WALLPAPER_REPO` or skip by pre-populating the folder), configures `systemd-resolved` with Quad9 (`DNSSEC=yes`, `DNSOverTLS=yes`, `Domains=~.`, empty `FallbackDNS`) via `/etc/systemd/resolved.conf.d/99-rice-quad9.conf`, enables NetworkManager / the shared system `mpd.service` / LightDM with `graphical.target`, and themes the greeter. Reboot straight into the login screen.
+Installs packages from `pacman` (`zsh`, `neovim`, `librewolf`, `libreoffice-fresh`, `proton-vpn-cli`, `pulseaudio` + `libpulse` for `pactl` + `pavucontrol`, no PipeWire/pulseaudio-utils; auto-detecting QEMU/VirtualBox/VMware guest graphics; modesetting + mesa on bare metal), bootstraps `yay` for `i3-autolayout` + `ttf-jetbrains-mono-nerd`, installs the Adobe Source Han Serif CJK font packages and Flatpak with Chaski (`com.a_chacon.chaski` from Flathub), makes IBus the default input method (`GTK_IM_MODULE`/`QT_IM_MODULE`/`XMODIFIERS`) with the Korean Hangul engine (`ibus-hangul`) and XKB layouts `us,ru,kr`, sets `JetBrainsMono Nerd Font Mono` as the system font (`/etc/fonts/conf.d/99-rice-jetbrains-mono.conf`) and in the terminal/bar/greeter, installs Oh My Zsh and makes `zsh` the default shell, copies the rice (including this README) into `${XDG_CONFIG_HOME:-$HOME/.config}`, pulls wallpapers from [danihek/dh-wallpapers](https://github.com/danihek/dh-wallpapers) into `~/Pictures/wallpapers` (~1.1 GB; override with `WALLPAPER_DIR`/`WALLPAPER_REPO` or skip by pre-populating the folder), configures `systemd-resolved` with Quad9 (`DNSSEC=yes`, `DNSOverTLS=yes`, `Domains=~.`, empty `FallbackDNS`) via `/etc/systemd/resolved.conf.d/99-rice-quad9.conf`, enables NetworkManager / the shared system `mpd.service` / LightDM with `graphical.target`, and themes the greeter. Reboot straight into the login screen.
 
 **Drop-in into an existing config directory:** copy the config folders and `README.md`, ensure `*.sh` scripts are executable, restart i3, then optionally run `scripts/install-greeter.sh`.
 
@@ -31,7 +31,7 @@ Installs packages from `pacman` (`zsh`, `neovim`, `librewolf`, `libreoffice-fres
 | `Return`, `b`, `d`, `Shift+d` | Terminal, browser, launcher, run command |
 | `m` | ncmpcpp (floating music player) |
 | `Shift+t`, `Shift+w`, `Shift+x`, `Shift+s` | Theme / wallpaper / power / settings menus |
-| `Shift+m`, `Space` | Toggle picom / keyboard layout |
+| `Shift+m`, `Space` | Toggle picom / cycle keyboard layout (US → RU → KR) |
 | `Print`, `Shift+Print`, `Mod+Print` | Screenshot menu / area / window |
 | `f`, `Shift+Space`, `c` | Fullscreen / floating / close |
 | `h/v`, `s/w/e`, `r` | Split / layout / resize |
@@ -46,6 +46,6 @@ Installs packages from `pacman` (`zsh`, `neovim`, `librewolf`, `libreoffice-fres
 - **Polybar monitor:** `MONITOR=HDMI-1 ~/.config/polybar/launch.sh`.
 - **Dependency check:** `~/.config/scripts/check-deps.sh`.
 
-Core deps: `i3 polybar rofi alacritty feh xorg-xrandr xorg-setxkbmap pulseaudio libpulse pavucontrol lightdm-gtk-greeter zsh python` + `ttf-jetbrains-mono-nerd` (AUR). Applications: `neovim librewolf libreoffice-fresh proton-vpn-cli`. Optional: `picom`, `NetworkManager`/`nm-applet`, `mpd`/`mpc`, `playerctl`, `xss-lock`/`i3lock`, `dex`, `i3-autolayout` (AUR), `scrot`/`maim`/`imagemagick`, `xclip`, clipboard managers. `install.sh` handles all of them.
+Core deps: `i3 polybar rofi alacritty feh xorg-xrandr xorg-setxkbmap ibus ibus-hangul pulseaudio libpulse pavucontrol lightdm-gtk-greeter zsh python` + `ttf-jetbrains-mono-nerd` (AUR). Applications: `neovim librewolf libreoffice-fresh proton-vpn-cli`. Optional: `picom`, `NetworkManager`/`nm-applet`, `mpd`/`mpc`, `playerctl`, `xss-lock`/`i3lock`, `dex`, `i3-autolayout` (AUR), `scrot`/`maim`/`imagemagick`, `xclip`, clipboard managers. `install.sh` handles all of them.
 
 MIT (see `LICENSE`).
