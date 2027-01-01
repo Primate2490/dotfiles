@@ -51,6 +51,11 @@ pacman_packages=(
   # Utilities used by scripts and configs
   dex xclip xdotool scrot imagemagick python
   newsboat
+  # Flatpak + Asian fonts
+  flatpak
+  adobe-source-han-serif-cn-fonts adobe-source-han-serif-jp-fonts
+  adobe-source-han-serif-kr-fonts adobe-source-han-serif-otc-fonts
+  adobe-source-han-serif-tw-fonts
 )
 sudo pacman -S --needed --noconfirm "${pacman_packages[@]}"
 
@@ -87,6 +92,10 @@ fi
 
 log "Installing AUR packages (i3-autolayout, JetBrainsMono Nerd Font Mono)..."
 yay -S --needed --noconfirm i3-autolayout ttf-jetbrains-mono-nerd
+
+log "Installing Flatpak apps (Chaski RSS reader)..."
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install --noninteractive -y flathub com.a_chacon.chaski
 
 log "Setting up zsh + Oh My Zsh..."
 if [ ! -f "$HOME/.zshrc" ]; then
