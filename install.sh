@@ -14,7 +14,7 @@ die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 [ -f /etc/arch-release ] || die "This installer targets Arch Linux."
 [ "$(id -u)" -ne 0 ] || die "Run as a normal user with sudo (makepkg refuses to run as root)."
 command -v sudo >/dev/null 2>&1 || die "sudo is required."
-for dir in alacritty greeter i3 mpd newsboat nvim picom polybar rofi scripts systemd themes tmux zsh; do
+for dir in alacritty greeter i3 icons mpd nvim picom polybar rofi scripts systemd themes tmux zsh; do
   [ -d "$repo_dir/$dir" ] || die "Missing $dir in $repo_dir — run install.sh from the repo root."
 done
 
@@ -50,7 +50,6 @@ pacman_packages=(
   mpd mpc ncmpcpp playerctl
   # Utilities used by scripts and configs
   dex xclip xdotool scrot imagemagick python
-  newsboat
   # Flatpak + Asian fonts
   flatpak
   adobe-source-han-serif-cn-fonts adobe-source-han-serif-jp-fonts
@@ -116,7 +115,8 @@ log "Copying dotfiles to $config_dir..."
 mkdir -p "$config_dir"
 # Use trailing-slash copy so existing user files in a config dir are preserved
 # (e.g. opencode settings) and repo updates still refresh tracked files.
-for item in alacritty greeter i3 icons mpd newsboat nvim picom polybar rofi scripts systemd themes tmux; do
+for item in alacritty greeter i3 icons mpd nvim picom polybar rofi scripts systemd themes tmux; do
+  [ -d "$repo_dir/$item" ] || continue
   mkdir -p "$config_dir/$item"
   cp -a "$repo_dir/$item/." "$config_dir/$item/"
 done
