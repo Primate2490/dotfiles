@@ -217,7 +217,7 @@ preload-engines=['hangul']
 
 [org.freedesktop/ibus/general/hotkey]
 # Leave Super+Space to i3's XKB layout switcher
-triggers=[]
+triggers=@as []
 DCONF
 sudo dconf update
 
