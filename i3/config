@@ -55,8 +55,9 @@ bindsym XF86AudioPrev exec --no-startup-id sh -lc 'command -v playerctl >/dev/nu
 # Input method (IBus XIM + Korean Hangul engine)
 exec_always --no-startup-id ibus-daemon --xim --daemonize --replace
 
-# Keyboard layout (US/RU/KR) - cycle on Super+Space (script avoids grabbing Super+Shift+Space)
-exec --no-startup-id setxkbmap -layout us,ru,kr
+# Keyboard layout (US/RU/KR104) - cycle on Super+Space (script avoids grabbing Super+Shift+Space)
+# kr104 maps Right Alt -> Hangul, Right Ctrl -> Hanja (works even without IBus)
+exec --no-startup-id setxkbmap -layout us,ru,kr -variant ,,kr104
 bindsym $mod+space exec --no-startup-id ${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/toggle-layout.sh
 
 # Autostart (auto-select xrandr mode; ${XDG_CONFIG_HOME:-$HOME/.config}/i3/display.local.sh overrides it)

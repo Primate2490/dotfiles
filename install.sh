@@ -202,6 +202,7 @@ GTK_IM_MODULE=ibus
 QT_IM_MODULE=ibus
 XMODIFIERS=@im=ibus
 DEFAULT_IM_MODULE=ibus
+IBUS_USE_PORTAL=1
 # <<< rice-ibus <<<
 ENV
 fi
