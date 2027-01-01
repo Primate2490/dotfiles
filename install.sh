@@ -173,6 +173,14 @@ rm -f "$config_dir/systemd/user/default.target.wants/mpd.service"
 [ -f "$config_dir/themes/current" ] || printf 'nord\n' > "$config_dir/themes/current"
 RICE_ROOT="$config_dir" "$config_dir/scripts/apply-theme.sh" "$(<"$config_dir/themes/current")" >/dev/null 2>&1 || true
 
+# Use systemd-resolved with Quad9 (DNSSEC + DNS-over-TLS, no fallback, route all domains).
+log "Configuring systemd-resolved (Quad9 DNSSEC + DoT)..."
+sudo install -d -m 755 /etc/systemd/resolved.conf.d
+sudo install -m 644 "$repo_dir/systemd/resolved.conf.d/99-rice-quad9.conf" /etc/systemd/resolved.conf.d/99-rice-quad9.conf
+sudo ln -sfn /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
+sudo systemctl enable --now systemd-resolved
+sudo systemctl restart systemd-resolved
+
 log "Enabling services..."
 sudo systemctl enable --now NetworkManager
 sudo systemctl enable --now mpd
